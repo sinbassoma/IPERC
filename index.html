@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPERC SST - Plataforma por Área</title>
+<style>
+body {
+  margin: 0;
+  background: linear-gradient(180deg,#6b21a8,#581c87);
+  font-family: 'Segoe UI', sans-serif;
+  color: white;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+}
+
+.logo { height: 40px; }
+
+h1 {
+  text-align: center;
+}
+
+.selector {
+  text-align: center;
+  margin: 15px;
+}
+
+.selector button {
+  margin: 5px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: none;
+  background: #facc15;
+  cursor: pointer;
+}
+
+.selector button.active {
+  background: #ef4444;
+  color: white;
+}
+
+.area {
+  display: none;
+  margin: 30px auto;
+  width: 95%;
+  max-width: 1100px;
+}
+
+.area.active { display: block; }
+
+.subarea {
+  margin-bottom: 40px;
+  padding: 20px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 16px;
+}
+
+.subarea h3 {
+  color: #facc15;
+  margin-bottom: 10px;
+}
+
+.container {
+  perspective: 1000px;
+  display: flex;
+  justify-content: center;
+}
+
+.carousel {
+  width: 260px;
+  height: 260px;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: rotate360 25s linear infinite;
+}
+
+.carousel:hover { animation-play-state: paused; }
+
+@keyframes rotate360 {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+.card {
+  position: absolute;
+  width: 200px;
+  height: 190px;
+  background: #111;
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.card img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+}
+
+.card h4 { font-size: 11px; }
+
+.card a {
+  display: block;
+  background: #ef4444;
+  color: white;
+  text-decoration: none;
+  margin: 5px;
+  padding: 4px;
+  border-radius: 6px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>IPERC SST</h1>
+  <img src="logo.png" class="logo">
+</div>
+
+<div class="selector" id="selector"></div>
+<div id="content"></div>
+
+<script>
+const estructura = {
+"Dirección General": {
+  "Dirección General": [
+    "Gerente General","Gerente Comercial","Directora EcoSocial","Directora de Gestión","Director de Innovación y Operaciones"
+  ]
+},
+"Gestión": {
+  "Gestión": ["Líder de Administración","Analista de Administración"],
+  "Talento": ["Líder de Talento","Asistente de Talento","Practicante de Talento"],
+  "Consultoría": ["Líder de Consultoría","Gerente de Proyectos y Consultorías","Practicante Pro de Consultoría"]
+},
+"Comercial": {
+  "Comercial": ["Gestora Comercial","Ejecutivo Comercial Senior","Practicante Comercial"],
+  "Comercial CIRC": ["Gestor Comercial CIRC","Líder Comercial de Materiales"],
+  "Experiencia": ["Líder de Experiencia"],
+  "Comunicaciones": ["Líder de Comunicación","Comunicador Multimedia"],
+  "ESB": ["Guardiana Experiencia ESB","Guardián de Aprendizajes"],
+  "HSB": ["Guardiana Experiencia HSB","Guardián Experiencia HSB Aprils"]
+},
+"Ecosocial": {
+  "Proyectos": ["Consultora Junior","Analista de Gestión Comercial"],
+  "Experiencia CIRC": ["Líder de Experiencia CIRC","Guardiana de Experiencia CIRC","Practicante Experiencia CIRC"]
+},
+"Innovación y Operaciones": {
+  "Logística": ["Líder de Logística Nodo VES","Colaborador Senior Logística","Colaborador Logística Junior","Colaborador de Logística","Guardián de Rutas","Chofer Logística","Chofer Logística Ayudante","Chofer Ayudante","Chofer Ayudante Junior","Chofer Ayudante Senior"],
+  "Biofábrica": ["Capitán BF","Colaborador Senior BF","Colaborador BF Junior"],
+  "CIRC": ["Colaborador CIRC"],
+  "Nodo VES": ["Líder de Nodo VES","Guardián de Data","Coordinador Técnico","Practicante de Operaciones","Asistente SSOMA"],
+  "Innovación e Implementación": ["Líder de Innovación e Implementación"],
+  "Arequipa": ["Coordinador de Operaciones Arequipa","Supervisor de Proyecto Arequipa","Chofer Ayudante Arequipa","Ayudante de Ruta"],
+  "Gestión": ["Asistente Administrativa"]
+}
+};
+
+const selector = document.getElementById("selector");
+const content = document.getElementById("content");
+
+Object.keys(estructura).forEach((area, i)=>{
+  const btn = document.createElement("button");
+  btn.textContent = area;
+  if(i===0) btn.classList.add("active");
+
+  const section = document.createElement("div");
+  section.className="area";
+  if(i===0) section.classList.add("active");
+
+  Object.keys(estructura[area]).forEach(sub=>{
+    const subDiv = document.createElement("div");
+    subDiv.className="subarea";
+
+    const h3 = document.createElement("h3");
+    h3.textContent=sub;
+
+    const container = document.createElement("div");
+    container.className="container";
+
+    const carousel = document.createElement("div");
+    carousel.className="carousel";
+
+    const puestos = estructura[area][sub];
+    const angle = 360/puestos.length;
+
+    puestos.forEach((p, idx)=>{
+      const card=document.createElement("div");
+      card.className="card";
+
+      const name=p.toLowerCase().replace(/ /g,'_');
+
+      card.innerHTML=`
+        <img src="iperc/${name}.jpg">
+        <h4>${p}</h4>
+        <a href="pdf/${name}.pdf" target="_blank">PDF</a>
+      `;
+
+      card.style.transform=`rotateY(${idx*angle}deg) translateZ(320px)`;
+      carousel.appendChild(card);
+    });
+
+    container.appendChild(carousel);
+    subDiv.appendChild(h3);
+    subDiv.appendChild(container);
+    section.appendChild(subDiv);
+  });
+
+  btn.onclick=()=>{
+    document.querySelectorAll('.area').forEach(a=>a.classList.remove('active'));
+    document.querySelectorAll('.selector button').forEach(b=>b.classList.remove('active'));
+    section.classList.add('active');
+    btn.classList.add('active');
+  };
+
+  selector.appendChild(btn);
+  content.appendChild(section);
+});
+</script>
+
+</body>
+</html>
